@@ -1,0 +1,9 @@
+(library
+ (name testUtils)
+ (modules testUtils_c testUtils_o)
+ (libraries P5 alcotest))
+
+(env
+ (dev
+  (flags
+   (:standard -w -11-12-20-26-31-32-33-56-60-27-39))))

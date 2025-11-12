@@ -1,0 +1,4 @@
+(test
+ (name public)
+ (modules public test_tc test_inf)
+ (libraries P5 testUtils alcotest))
