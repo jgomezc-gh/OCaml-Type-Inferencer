@@ -4,4 +4,6 @@ open Ast_o
 open Ast_c
 open Typecheck
 open Typeinference
-open Utils
+open TestUtils
+open TestUtils_c
+open TestUtils_o

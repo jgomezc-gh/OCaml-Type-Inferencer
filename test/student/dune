@@ -1,0 +1,4 @@
+(test
+ (name student)
+ (modules student test_tc test_inf)
+ (libraries P5 testUtils alcotest))
