@@ -53,18 +53,6 @@ let rec expr_type env expr =
           else
             raise (TypeError "Operands not bool")
 
-let merge_env env1 env2 = 
-  let bind acc (x, t) = 
-    match List.assoc_opt x acc with 
-    | Some old_t -> 
-        if subtype t old_t && subtype old_t t then 
-          acc
-        else 
-          raise (TypeError "inconsistent branch types")
-    | None -> (x, t) :: acc
-  in
-  List.fold_left bind env1 env2
-
 let rec stmt_type env stmt = 
   match stmt with
   | NoOp -> env
@@ -86,7 +74,7 @@ let rec stmt_type env stmt =
         raise (TypeError "Condition must be of type boolean");
       let env_x = stmt_type env x in
       let env_y = stmt_type env y in
-      merge_env env_x env_y
+      env_x @ env_y
   | While (condition, body) ->
       let t = expr_type env condition in
       if not (subtype t Bool_Type) then
