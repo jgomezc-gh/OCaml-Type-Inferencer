@@ -80,7 +80,7 @@ let unify constr =
 	  | [] -> sub 
 	in 
  	let sub = process constr [] in
-    List.map (fun (n, ty) -> (TTick n, ty)) sub
+    List.map (fun (n, ty) -> (TTick n, ty)) sub 
 
 let rec infer_help env t = 
   match t with 
@@ -106,7 +106,7 @@ let rec infer_help env t =
       | Less | Greater | LessEqual | GreaterEqual -> 
           (TBool, (tp1, TInt) :: (tp2, TInt) :: constr)
       | Equal | NotEqual -> 
-          (TBool, (tp1, tp2) :: constr))
+          (TBool, (tp1, tp2) :: (tp2, tp1) :: constr))
   | If (cond, expr1, expr2) ->
       let (cond_tp, cond_constr) = infer_help env cond in 
       let (expr1_tp, expr1_constr) = infer_help env expr1 in
@@ -143,10 +143,13 @@ let rec infer_help env t =
       (TRec fields_tp, fields_constr)
   | Select (label, expr) ->
       let (tp, constr) = infer_help env expr in 
-      let tick = TTick (fresh()) in 
-      let new_rec = TRec [(label, tick)] in 
-      let new_constr = (tp, new_rec) in
-      (tick, new_constr :: constr)
+      match tp with 
+      | TRec fields -> 
+          (match List.assoc_opt label fields with 
+          | Some field_tp -> (field_tp, constr)
+          | None -> raise (TypeError "label not found"))
+      | _ -> raise (TypeError "selection not found")
+     
 
 let infer t = 
   let (tp, constr) = infer_help [] t in
