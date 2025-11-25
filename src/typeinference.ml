@@ -103,9 +103,7 @@ let rec infer_help env t =
           (TInt, (tp1, TInt) :: (tp2, TInt) :: constr)
       | And | Or -> 
 	      (TBool, (tp1, TBool) :: (tp2, TBool) :: constr)
-      | Less | Greater | LessEqual | GreaterEqual -> 
-          (TBool, (tp1, TInt) :: (tp2, TInt) :: constr)
-      | Equal | NotEqual -> 
+      | Less | Greater | LessEqual | GreaterEqual | Equal | NotEqual -> 
           (TBool, (tp1, tp2) :: (tp2, tp1) :: constr))
   | If (cond, expr1, expr2) ->
       let (cond_tp, cond_constr) = infer_help env cond in 
