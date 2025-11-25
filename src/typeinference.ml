@@ -125,9 +125,7 @@ let rec infer_help env t =
       (tick, new_constr :: (constr1 @ constr2))
   | Let (x, ann, expr1, expr2) -> 
       let (tp1, constr1) = infer_help env expr1 in
-      let uni_constr = unify constr1 in 
-      let new_tp1 = substitute uni_constr tp1 in
-	  let new_env = (x, new_tp1) :: env in 
+	  let new_env = (x, tp1) :: env in 
       let (tp2, constr2) = infer_help new_env expr2 in
       (tp2, constr1 @ constr2)
   | Record fields -> 
