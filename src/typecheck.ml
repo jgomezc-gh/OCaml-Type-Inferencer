@@ -7,8 +7,9 @@ let subtype type1 type2 =
   match type1, type2 with
   | Bool_Type, Bool_Type -> true
   | Int_Type, Int_Type -> true
-  | Unknown_Type _, _ -> true
-  | _, Unknown_Type _ -> true
+  | Unknown_Type _, Bool_Type -> true
+  | Unknown_Type _, Int_Type -> true
+  | Unknown_Type _, Unknown_Type _ -> true
   | _, _ -> false
 
 let var_type env x =
@@ -63,14 +64,10 @@ let rec stmt_type env stmt =
       env
   | Assign (x, t_orig, expr) ->
       let t_expr = expr_type env expr in 
-      (match List.assoc_opt x env with
-      | Some t_old -> 
-          if (subtype t_expr t_old || subtype t_old t_expr) then
-            env
-          else           
-            raise (TypeError "Type mismatch to assign")
-      | None ->
-          (x, t_orig) :: env)
+      if subtype t_expr t_orig || subtype t_orig t_expr then
+        (x, t_orig) :: List.remove_assoc x env
+      else 
+        raise (TypeError "Type mismatch")
   | If (condition, x, y) ->
       let t = expr_type env condition in
       if not (subtype t Bool_Type) then
