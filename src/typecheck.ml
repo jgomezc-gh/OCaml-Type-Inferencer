@@ -55,7 +55,7 @@ let rec expr_type env expr =
 
 let merge_env env1 env2 = 
   let bind acc (x, t) = 
-    match List.assoc_opt x acc wtih 
+    match List.assoc_opt x acc with 
     | Some old_t -> 
         if subtype t old_t && subtype old_t t then 
           acc
