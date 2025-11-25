@@ -44,10 +44,10 @@ let rec expr_type env expr =
           else 
             raise (TypeError "Operands not same type")
       | Greater | Less | GreaterEqual | LessEqual -> 
-          if subtype t1 Int_Type && subtype t2 Int_Type then
+          if subtype t1 t2 && subtype t2 t1 then
             Bool_Type
           else 
-            raise (TypeError "Expected int for relations")
+            raise (TypeError "Expected same type for relations")
       | And | Or ->
           if subtype t1 Bool_Type && subtype t2 Bool_Type then 
             Bool_Type
