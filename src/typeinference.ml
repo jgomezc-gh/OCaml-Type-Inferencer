@@ -51,7 +51,7 @@ let unify constr =
 		      if not (exists n ty) then 
  			    let new_sub = (n, ty) :: sub in
  				let new_xt = 
- 				  List.map (fun (a,b) -> (sub_type [(n,ty)] a, sub_type [(n,ty)] b)) xt	
+ 				  List.map (fun (a,b) -> (sub_type new_sub a, sub_type new_sub b)) xt	
 		        in 
 				process new_xt new_sub  
 			  else 
@@ -103,8 +103,10 @@ let rec infer_help env t =
           (TInt, (tp1, TInt) :: (tp2, TInt) :: constr)
       | And | Or -> 
 	      (TBool, (tp1, TBool) :: (tp2, TBool) :: constr)
-      | Less | Greater | LessEqual | GreaterEqual | Equal | NotEqual -> 
-          (TBool, (tp1, TInt) :: (tp2, TInt) :: constr))
+      | Less | Greater | LessEqual | GreaterEqual -> 
+          (TBool, (tp1, TInt) :: (tp2, TInt) :: constr)
+      | Equal | NotEqual -> 
+          (TBool, (tp1, tp2) :: constr))
   | If (cond, expr1, expr2) ->
       let (cond_tp, cond_constr) = infer_help env cond in 
       let (expr1_tp, expr1_constr) = infer_help env expr1 in
@@ -125,11 +127,9 @@ let rec infer_help env t =
       (tick, new_constr :: (constr1 @ constr2))
   | Let (x, ann, expr1, expr2) -> 
       let (tp1, constr1) = infer_help env expr1 in
-      let new_constr1 = unify constr1 in
-      let new_tp1 = substitute new_constr1 tp1 in
-      let new_env = (x, new_tp1) :: env in 
+      let new_env = (x, tp1) :: env in 
       let (tp2, constr2) = infer_help new_env expr2 in
-      (tp2, constr2)
+      (tp2, constr1 @ constr2)
   | Record fields -> 
       let rec infer_fields lst = 
   	    match lst with 
