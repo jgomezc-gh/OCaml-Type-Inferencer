@@ -86,11 +86,14 @@ let rec stmt_type env stmt =
       let t_end = expr_type env for_end in 
       if not (subtype t_start Int_Type && subtype t_end Int_Type) then 
         raise (TypeError "Bounds must be integers");
-      if List.mem_assoc x env then
-        stmt_type env body
-      else
-        let x_env = (x, Int_Type) :: env in
-        stmt_type x_env body
+      (match List.assoc_opt x env with 
+      | Some tp -> 
+          if not (subtype tp Int_Type) then 
+ 		    raise (TypeError "var must be int");
+          stmt_type env body
+      | None -> 
+          let x_env = (x, Int_Type) :: env in 
+		  stmt_type x_env body)
 
 let typecheck stmt = 
   match stmt_type [] stmt with
