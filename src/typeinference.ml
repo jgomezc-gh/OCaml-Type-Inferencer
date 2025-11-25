@@ -146,8 +146,7 @@ let rec infer_help env t =
           (match List.assoc_opt label fields with 
           | Some field_tp -> (field_tp, constr)
           | None -> raise (TypeError "label not found"))
-      | _ -> raise (TypeError "selection not found")
-     
+      | _ -> raise (TypeError "selection not found")     
 
 let infer t = 
   let (tp, constr) = infer_help [] t in
